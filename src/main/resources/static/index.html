@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>迷你博客</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 800px; margin: 20px auto; padding: 0 12px; }
+        .box { border: 1px solid #ddd; padding: 12px; margin-bottom: 16px; border-radius: 6px; }
+        input, textarea { width: 100%; padding: 6px; margin: 4px 0 8px; box-sizing: border-box; }
+        button { padding: 6px 12px; margin-right: 6px; cursor: pointer; }
+        .article { border-bottom: 1px dashed #ccc; padding: 8px 0; }
+        .meta { color: #888; font-size: 13px; }
+        #detail { white-space: pre-wrap; background: #f7f7f7; padding: 10px; border-radius: 6px; }
+    </style>
+</head>
+<body>
+
+<h1>迷你博客</h1>
+
+<div class="box">
+    <h3>管理员登录</h3>
+    <input id="username" placeholder="用户名，例如 admin">
+    <input id="password" type="password" placeholder="密码，例如 123456">
+    <button onclick="login()">登录</button>
+    <span id="loginStatus" class="meta">未登录</span>
+</div>
+
+<div class="box">
+    <h3>发布文章（需登录）</h3>
+    <input id="title" placeholder="文章标题">
+    <textarea id="content" rows="3" placeholder="文章内容"></textarea>
+    <button onclick="createArticle()">发布</button>
+</div>
+
+<div class="box">
+    <h3>文章列表</h3>
+    <div id="articleList">加载中...</div>
+    <div style="margin-top:10px">
+        <button onclick="loadArticles(currentPage - 1)">上一页</button>
+        <span id="pageInfo"></span>
+        <button onclick="loadArticles(currentPage + 1)">下一页</button>
+    </div>
+</div>
+
+<div class="box">
+    <h3>文章详情</h3>
+    <div id="detail">点击文章标题查看详情</div>
+</div>
+
+<script>
+    let currentPage = 1;
+    const pageSize = 5;
+
+    async function loadArticles(page) {
+        if (page < 1) return;
+        const res = await fetch(`/articles?page=${page}&size=${pageSize}`);
+        const data = await res.json();
+
+        currentPage = data.pageNum;
+        document.getElementById('pageInfo').innerText =
+            `第 ${data.pageNum} / ${data.pages} 页，共 ${data.total} 篇`;
+
+        const listEl = document.getElementById('articleList');
+        if (!data.list || data.list.length === 0) {
+            listEl.innerHTML = '暂无文章';
+            return;
+        }
+
+        listEl.innerHTML = data.list.map(a => `
+            <div class="article">
+                <a href="javascript:void(0)" onclick="viewDetail(${a.id})">
+                    <b>${a.title}</b>
+                </a>
+                <div class="meta">
+                    id=${a.id} | 浏览量：${a.viewCount} | ${a.createdAt}
+                </div>
+            </div>
+        `).join('');
+    }
+
+    async function viewDetail(id) {
+        const res = await fetch(`/articles/${id}`);
+        const data = await res.json();
+        document.getElementById('detail').innerText =
+            `标题：${data.title}\n浏览量：${data.viewCount}\n时间：${data.createdAt}\n\n${data.content}`;
+    }
+
+    async function login() {
+        const username = document.getElementById('username').value;
+        const password = document.getElementById('password').value;
+
+        const res = await fetch('/login', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({username, password})
+        });
+        const data = await res.json();
+
+        if (res.status === 401 || data.code === 401) {
+            document.getElementById('loginStatus').innerText = '登录失败：' + (data.message || '用户名或密码错误');
+        } else {
+            document.getElementById('loginStatus').innerText = '已登录，userId=' + data.userId;
+        }
+    }
+
+    async function createArticle() {
+        const title = document.getElementById('title').value;
+        const content = document.getElementById('content').value;
+
+        const res = await fetch('/articles', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({title, content})
+        });
+        const data = await res.json();
+
+        if (res.status === 401) {
+            alert('请先登录');
+        } else if (res.status === 400) {
+            alert('校验失败：' + data.message);
+        } else {
+            alert('发布成功');
+            document.getElementById('title').value = '';
+            document.getElementById('content').value = '';
+            loadArticles(1);
+        }
+    }
+
+    loadArticles(1);
+</script>
+</body>
+</html>

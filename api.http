@@ -1,0 +1,26 @@
+### 1. 未登录直接发布，应该返回 401
+POST http://localhost:8080/articles
+Content-Type: application/json
+
+{
+  "title": "未登录测试",
+  "content": "应该被拦截"
+}
+
+### 2. 登录
+POST http://localhost:8080/login
+Content-Type: application/json
+
+{
+  "username": "admin",
+  "password": "123456"
+}
+
+### 3. 登录后再发布，应该返回 200
+POST http://localhost:8080/articles
+Content-Type: application/json
+
+{
+  "title": "登录后发布",
+  "content": "Session 生效"
+}
