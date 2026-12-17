@@ -2,7 +2,7 @@ package com.example.blog.controller;
 
 import com.example.blog.dto.LoginRequest;
 import com.example.blog.entity.SysUser;
-import com.example.blog.mapper.SysUserMapper;
+import com.example.blog.service.AuthService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -17,13 +17,12 @@ import java.util.Map;
 public class AuthController {
 
     @Autowired
-    private SysUserMapper sysUserMapper;
+    private AuthService authService;
 
     @PostMapping("/login")
     public Map<String, Object> login(@RequestBody @Valid LoginRequest request,
                                      HttpSession session) {
-        SysUser user = sysUserMapper.findByUsernameAndPassword(
-                request.getUsername(), request.getPassword());
+        SysUser user = authService.login(request.getUsername(), request.getPassword());
 
         Map<String, Object> result = new HashMap<>();
         if (user == null) {
