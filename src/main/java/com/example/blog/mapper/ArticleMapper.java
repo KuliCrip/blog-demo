@@ -18,6 +18,11 @@ public interface ArticleMapper {
     @Select("SELECT * FROM article WHERE id = #{id}")
     Article findById(@Param("id") Integer id);
 
+    @Select("SELECT * FROM article WHERE title LIKE CONCAT('%', #{keyword}, '%') ORDER BY created_at DESC")
+    List<Article> searchByTitle(@Param("keyword") String keyword);
+
+
+
     @Insert("INSERT INTO article (title, content) VALUES (#{title}, #{content})")
     int insert(@Param("title") String title, @Param("content") String content);
 
