@@ -15,4 +15,6 @@ CREATE TABLE IF NOT EXISTS sys_user (
     password VARCHAR(100) NOT NULL
     );
 
-INSERT INTO sys_user (username, password) VALUES ('admin', '123456');
+INSERT INTO sys_user (username, password)
+VALUES ('admin', '$2a$10$lXDi0V2csWT0vjDgHDTnBudh0joJ2vgsCa61wPUZw9BF2LoYFgRrS');
+//默认管理员 admin / 123456
