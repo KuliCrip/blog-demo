@@ -15,6 +15,9 @@ public class ArticleService {
     @Autowired
     private ArticleMapper articleMapper;
 
+    @Autowired
+    private AiService aiService;
+
     public PageInfo<Article> page(Integer page, Integer size) {
         PageHelper.startPage(page, size);
         List<Article> list = articleMapper.findAll();
@@ -35,6 +38,20 @@ public class ArticleService {
             return java.util.Collections.emptyList();
         }
         return articleMapper.searchByTitle(keyword.trim());
+    }
+
+    public String generateSummary(Integer id) {
+        Article article = articleMapper.findById(id);
+        if (article == null) {
+            throw new RuntimeException("文章不存在，id=" + id);
+        }
+        if (article.getContent() == null || article.getContent().trim().isEmpty()) {
+            throw new RuntimeException("文章内容为空，无法生成摘要");
+        }
+
+        String summary = aiService.summarize(article.getContent());
+        articleMapper.updateSummary(id, summary);
+        return summary;
     }
 
 }

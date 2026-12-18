@@ -24,3 +24,14 @@ Content-Type: application/json
   "title": "登录后发布",
   "content": "Session 生效"
 }
+
+###
+POST http://localhost:8080/ai/summary
+Content-Type: application/json
+
+{
+"content": "Spring Boot 是一个用于快速构建生产级别 Spring 应用的框架。它简化了配置，提供了内嵌服务器，让开发者能够快速启动和运行应用。"
+}
+
+### 给指定文章生成 AI 摘要
+POST http://localhost:8080/articles/3/summary

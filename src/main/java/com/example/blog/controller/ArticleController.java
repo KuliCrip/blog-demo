@@ -2,6 +2,7 @@ package com.example.blog.controller;
 
 import com.example.blog.dto.ArticleCreateRequest;
 import com.example.blog.entity.Article;
+import com.example.blog.service.AiService;
 import com.example.blog.service.ArticleService;
 import com.github.pagehelper.PageInfo;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -19,6 +20,18 @@ public class ArticleController {
 
     @Autowired
     private ArticleService articleService;
+
+    @Autowired
+    private AiService aiService;
+
+    @PostMapping("/ai/summary")
+    public Map<String, Object> summarizeArticle(@RequestBody Map<String, String> payload) {
+        String content = payload.get("content");
+        String summary = aiService.summarize(content);
+        Map<String, Object> result = new HashMap<>();
+        result.put("summary", summary);
+        return result;
+    }
 
     @GetMapping("/articles")
     public PageInfo<Article> list(
@@ -56,4 +69,14 @@ public class ArticleController {
         result.put("affectedRows", rows);
         return ResponseEntity.ok(result);
     }
+
+    @PostMapping("/articles/{id}/summary")
+    public Map<String, Object> generateSummary(@PathVariable("id") Integer id) {
+        String summary = articleService.generateSummary(id);
+        Map<String, Object> result = new HashMap<>();
+        result.put("articleId", id);
+        result.put("summary", summary);
+        return result;
+    }
+
 }

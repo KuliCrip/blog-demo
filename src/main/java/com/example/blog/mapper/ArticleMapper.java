@@ -28,4 +28,8 @@ public interface ArticleMapper {
 
     @Update("UPDATE article SET view_count = view_count + 1 WHERE id = #{id}")
     int increaseViewCount(@Param("id") Integer id);
+
+    @Update("UPDATE article SET summary = #{summary} WHERE id = #{id}")
+    int updateSummary(@Param("id") Integer id, @Param("summary") String summary);
+
 }

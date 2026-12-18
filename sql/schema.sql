@@ -5,6 +5,7 @@ CREATE TABLE IF NOT EXISTS article (
     id INT AUTO_INCREMENT PRIMARY KEY,
     title VARCHAR(200) NOT NULL,
     content TEXT,
+    summary TEXT,
     view_count INT DEFAULT 0,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP
     );
@@ -17,4 +18,3 @@ CREATE TABLE IF NOT EXISTS sys_user (
 
 INSERT INTO sys_user (username, password)
 VALUES ('admin', '$2a$10$lXDi0V2csWT0vjDgHDTnBudh0joJ2vgsCa61wPUZw9BF2LoYFgRrS');
-//默认管理员 admin / 123456

@@ -8,6 +8,7 @@ public class Article {
     private String content;
     private Integer viewCount;
     private LocalDateTime createdAt;
+    private String summary;
 
     public Integer getId() { return id; }
     public void setId(Integer id) { this.id = id; }
@@ -23,4 +24,8 @@ public class Article {
 
     public LocalDateTime getCreatedAt() { return createdAt; }
     public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
+
+    public String getSummary() { return summary; }
+    public void setSummary(String summary) { this.summary = summary; }
+
 }
