@@ -35,3 +35,12 @@ Content-Type: application/json
 
 ### 给指定文章生成 AI 摘要
 POST http://localhost:8080/articles/3/summary
+
+
+### 极简 RAG 问答
+POST http://localhost:8080/ai/ask
+Content-Type: application/json
+
+{
+  "question": "你好"
+}

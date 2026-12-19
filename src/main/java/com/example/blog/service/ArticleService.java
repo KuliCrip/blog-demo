@@ -7,7 +7,10 @@ import com.github.pagehelper.PageInfo;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @Service
 public class ArticleService {
@@ -17,6 +20,7 @@ public class ArticleService {
 
     @Autowired
     private AiService aiService;
+
 
     public PageInfo<Article> page(Integer page, Integer size) {
         PageHelper.startPage(page, size);
@@ -52,6 +56,36 @@ public class ArticleService {
         String summary = aiService.summarize(article.getContent());
         articleMapper.updateSummary(id, summary);
         return summary;
+    }
+
+    public Map<String, Object> ask(String question) {
+        if (question == null || question.trim().isEmpty()) {
+            throw new RuntimeException("问题不能为空");
+        }
+
+        List<Article> articles = articleMapper.searchByKeyword(question.trim());
+
+        if (articles.isEmpty()) {
+            Map<String, Object> result = new HashMap<>();
+            result.put("answer", "根据现有文章没有找到相关内容。");
+            result.put("sources", new ArrayList<>());
+            return result;
+        }
+
+        String answer = aiService.answerWithContext(question.trim(), articles);
+
+        List<Map<String, Object>> sources = new ArrayList<>();
+        for (Article a : articles) {
+            Map<String, Object> item = new HashMap<>();
+            item.put("id", a.getId());
+            item.put("title", a.getTitle());
+            sources.add(item);
+        }
+
+        Map<String, Object> result = new HashMap<>();
+        result.put("answer", answer);
+        result.put("sources", sources);
+        return result;
     }
 
 }
