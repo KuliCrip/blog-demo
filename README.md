@@ -43,10 +43,10 @@ pip install -r requirements.txt
 pytest --html=report.html       # 数据驱动 + HTML 报告
 ```
 
-###已知限制
+### 已知限制
 管理员密码经 BCrypt 加密存储，接口测试传明文需与库中密文匹配；当前部分依赖登录态的用例可通过 MockMvc 伪造 Session 绕过，详见测试类注释。
 
-###运行方式
+### 运行方式
 执行 sql/schema.sql
 配置 src/main/resources/application.properties 数据库账号密码
 启动 BlogDemoApplication，访问 http://localhost:8080/
