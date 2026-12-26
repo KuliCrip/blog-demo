@@ -31,3 +31,12 @@ build/
 
 ### VS Code ###
 .vscode/
+
+### Python / Pytest ###
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+report.html
+allure-results/
